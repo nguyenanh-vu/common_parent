@@ -29,8 +29,8 @@ public class CharField<U extends DataModel<U>> extends AbstractField<Character, 
 		Object res = map == null ? null : map.get(name);
 		if (res instanceof Character) {
 			return (Character) res;
-		} else if (res instanceof String && !((String) res).isEmpty()) {
-			return ((String) res).charAt(0);
+		} else if (res instanceof String) {
+			return fromString((String) res);
 		}
 		return getDefaultValue();
 	}
@@ -50,6 +50,15 @@ public class CharField<U extends DataModel<U>> extends AbstractField<Character, 
 	public Character readIni(INIConfiguration config, List<String> section) {
 		String res = config == null ? null : config.getString(getIniKey(section));
 		return (res == null || res.isEmpty()) ? getDefaultValue() : res.charAt(0);
+	}
+
+	@Override
+	protected Character fromString(String s) {
+		if (s == null || s.isEmpty()) {
+			return s.charAt(0);
+		} else {
+			return getDefaultValue();
+		}
 	}
 
 }

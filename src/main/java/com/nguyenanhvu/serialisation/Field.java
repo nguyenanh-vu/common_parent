@@ -24,11 +24,15 @@ public interface Field<T, U extends DataModel<U>> {
 	
 	public T readIni(INIConfiguration config, List<String> section);
 	
+	public T readCsv(Map<String, Integer> headers, String[] values);
+	
 	public boolean readToModel(Map<String, Object> map, U model);
 	
 	public boolean readJsonToModel(JSONObject o, U model);
 	
 	public boolean readIniToModel(INIConfiguration config, List<String> section, U model);
+	
+	public boolean readCsvToModel(Map<String, Integer> headers, String[] values, U model);
 
 	public void writeJson(JSONObject json, T value);
 	

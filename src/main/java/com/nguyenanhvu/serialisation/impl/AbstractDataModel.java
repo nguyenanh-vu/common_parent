@@ -21,7 +21,7 @@ public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implemen
 	protected AbstractDataModel(Set<Field<?,T>> fields) {
 		fieldMap = new HashMap<>();
 		for (Field<?,T> f : fields) {
-			fieldMap.put(f.getName().toUpperCase(), f);
+			fieldMap.put(f.getName().trim().toUpperCase(), f);
 		}
 	}
 	
@@ -40,7 +40,7 @@ public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implemen
 		if (name == null || name.isEmpty()) {
 			return null;
 		}
-		return fieldMap.getOrDefault(name.toUpperCase(), null);
+		return fieldMap.getOrDefault(name.trim().toUpperCase(), null);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -70,6 +70,17 @@ public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implemen
 	public boolean readIni(INIConfiguration config, List<String> section) {
 		for (Field<?,T> f : fieldMap.values()) {
 			if (!f.readIniToModel(config, section, (T) this)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public boolean readCsv(Map<String, Integer> headers, String[] values) {
+		for (Field<?,T> f : fieldMap.values()) {
+			if (!f.readCsvToModel(headers, values, (T) this)) {
 				return false;
 			}
 		}

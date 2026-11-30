@@ -48,4 +48,13 @@ public class LongField<U extends DataModel<U>> extends AbstractField<Long, U> {
 		return res == null ? getDefaultValue() : res;
 	}
 
+	@Override
+	protected Long fromString(String s) {
+		try {
+			return Long.valueOf(s);	
+		} catch (NumberFormatException e) {
+			return getDefaultValue();
+		}
+	}
+
 }

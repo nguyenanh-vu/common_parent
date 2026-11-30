@@ -12,7 +12,8 @@ import com.nguyenanhvu.serialisation.DataModel;
 
 import lombok.NonNull;
 
-public abstract class AbstractStringField<T, U extends DataModel<U>> extends AbstractField<T, U> {
+public abstract class AbstractStringField<T, U extends DataModel<U>>
+extends AbstractField<T, U> {
 
 	protected AbstractStringField(
 			boolean optional,
@@ -61,7 +62,5 @@ public abstract class AbstractStringField<T, U extends DataModel<U>> extends Abs
 			map.put(name, toString(value));
 		}
 	}
-
-	protected abstract T fromString(String s);
 	
 }

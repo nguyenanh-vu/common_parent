@@ -21,6 +21,8 @@ public interface DataModel<T extends DataModel<T>> {
 	
 	public boolean readIni(INIConfiguration config, List<String> section);
 	
+	public boolean readCsv(Map<String, Integer> headers, String[] values);
+	
 	public void toJson(JSONObject o);
 
 	public void toMap(Map<String, Object> map);

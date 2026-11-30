@@ -48,4 +48,13 @@ public class IntegerField<U extends DataModel<U>> extends AbstractField<Integer,
 		return res == null ? getDefaultValue() : res;
 	}
 
+	@Override
+	protected Integer fromString(String s) {
+		try {
+			return Integer.valueOf(s);	
+		} catch (NumberFormatException e) {
+			return getDefaultValue();
+		}
+	}
+
 }

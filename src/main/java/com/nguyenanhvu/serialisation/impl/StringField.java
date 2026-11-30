@@ -48,4 +48,9 @@ public class StringField<U extends DataModel<U>> extends AbstractField<String, U
 		return (res == null || res.isEmpty()) ? getDefaultValue() : res;
 	}
 
+	@Override
+	protected String fromString(String s) {
+		return (s == null || s.isEmpty()) ? getDefaultValue() : s;
+	}
+
 }

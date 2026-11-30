@@ -103,4 +103,9 @@ public class DataModelField<T extends DataModel<T>, U extends DataModel<U>> exte
 		}
 	}
 
+	@Override
+	protected T fromString(String s) {
+		return getDefaultValue();
+	}
+
 }
