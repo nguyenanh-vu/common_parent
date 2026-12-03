@@ -17,7 +17,7 @@ public abstract class AbstractFactory<T extends DataModel<T>> implements Factory
 	protected AbstractFactory(Set<Field<?,T>> fields) {
 		fieldMap = new HashMap<>();
 		for (Field<?,T> f : fields) {
-			fieldMap.put(f.getName().toUpperCase(), f);
+			fieldMap.put(f.getName().trim().toUpperCase(), f);
 		}
 	}
 	
@@ -36,7 +36,7 @@ public abstract class AbstractFactory<T extends DataModel<T>> implements Factory
 		if (name == null || name.isEmpty()) {
 			return null;
 		}
-		return fieldMap.getOrDefault(name.toUpperCase(), null);
+		return fieldMap.getOrDefault(name.trim().toUpperCase(), null);
 	}
 
 }

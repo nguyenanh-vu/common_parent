@@ -12,6 +12,7 @@ import lombok.NonNull;
 public class LocalDateField<U extends DataModel<U>> extends AbstractStringField<LocalDate, U> {
 
 	private final DateTimeFormatter formatter;
+	private final String format;
 	
 	public LocalDateField(
 			boolean optional,
@@ -21,6 +22,7 @@ public class LocalDateField<U extends DataModel<U>> extends AbstractStringField<
 			@NonNull BiConsumer<U, LocalDate> valueSetter
 			) {
 		super(optional, name, defaultValue, valueGetter, valueSetter);
+		this.format = null;
 		this.formatter = DateTimeFormatter.ISO_LOCAL_DATE;
 	}
 	
@@ -33,7 +35,13 @@ public class LocalDateField<U extends DataModel<U>> extends AbstractStringField<
 			String format
 			) {
 		super(optional, name, defaultValue, valueGetter, valueSetter);
-		this.formatter = DateTimeFormatter.ofPattern(format);
+		if (format == null || format.isEmpty()) {
+			this.format = null;
+			this.formatter = DateTimeFormatter.ISO_LOCAL_DATE;
+		} else {
+			this.format = format;
+			this.formatter = DateTimeFormatter.ofPattern(format);
+		}
 	}
 
 	@Override
@@ -51,6 +59,22 @@ public class LocalDateField<U extends DataModel<U>> extends AbstractStringField<
 	@Override
 	public String toString(LocalDate value) {
 		return value == null ? null : value.format(formatter);
+	}
+
+	@Override
+	public LocalDateField<U> withName(String name) {
+		return new LocalDateField<U>(optional, name, defaultValue, valueGetter, valueSetter, format);
+	}
+
+	@Override
+	public <V extends DataModel<V>> LocalDateField<V> withValueGetter(Function<V, U> valueGetter) {
+		return new LocalDateField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w),
+				format);
 	}
 
 }

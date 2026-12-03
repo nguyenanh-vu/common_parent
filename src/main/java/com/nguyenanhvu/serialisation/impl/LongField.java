@@ -48,4 +48,28 @@ public class LongField<U extends DataModel<U>> extends AbstractField<Long, U> {
 		return res == null ? getDefaultValue() : res;
 	}
 
+	@Override
+	protected Long fromString(String s) {
+		try {
+			return Long.valueOf(s);	
+		} catch (NumberFormatException e) {
+			return getDefaultValue();
+		}
+	}
+
+	@Override
+	public LongField<U> withName(String name) {
+		return new LongField<U>(optional, name, defaultValue, valueGetter, valueSetter);
+	}
+
+	@Override
+	public <V extends DataModel<V>> LongField<V> withValueGetter(Function<V, U> valueGetter) {
+		return new LongField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w));
+	}
+
 }

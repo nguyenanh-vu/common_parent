@@ -20,4 +20,6 @@ public interface Factory<T extends DataModel<T>> {
 	public T readJson(JSONObject o);
 	
 	public T readIni(INIConfiguration config, List<String> section);
+	
+	public T readCsv(Map<String, Integer> headers, String[] values, List<String> section);
 }

@@ -55,6 +55,15 @@ public abstract class AbstractField<T, U extends DataModel<U>> implements Field<
 			map.put(name, value);
 		}
 	}
+
+	@Override
+	public T readCsv(Map<String, Integer> headers, String[] values) {
+		Integer index = headers.get(name.trim().toUpperCase());
+		if (index == null || index >= values.length) {
+			return getDefaultValue();
+		}
+		return fromString(values[index]) ;
+	}
 	
 	@Override
 	public boolean readToModel(Map<String, Object> map, U model) {
@@ -79,6 +88,16 @@ public abstract class AbstractField<T, U extends DataModel<U>> implements Field<
 	@Override
 	public boolean readIniToModel(INIConfiguration config, List<String> section, U model) {
 		T value = readIni(config, section);
+		if (value != null) {
+			valueSetter.accept(model, value);
+			return true;
+		}
+		return optional;
+	}
+
+	@Override
+	public boolean readCsvToModel(Map<String, Integer> headers, String[] values, U model) {
+		T value = readCsv(headers, values);
 		if (value != null) {
 			valueSetter.accept(model, value);
 			return true;
@@ -127,4 +146,6 @@ public abstract class AbstractField<T, U extends DataModel<U>> implements Field<
 		buffer.add(name);
 		return String.join(".", buffer);
 	}
+
+	protected abstract T fromString(String s);
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -12,6 +13,7 @@ import org.json.simple.JSONObject;
 
 import com.nguyenanhvu.serialisation.DataModel;
 import com.nguyenanhvu.serialisation.Factory;
+import com.nguyenanhvu.serialisation.Field;
 
 import lombok.NonNull;
 
@@ -29,6 +31,10 @@ public class DataModelField<T extends DataModel<T>, U extends DataModel<U>> exte
 			@NonNull Factory<T> factory) {
 		super(optional, name, defaultValue, valueGetter, valueSetter);
 		this.factory = factory;
+	}
+	
+	public Set<Field<?,T>> getSubFields() {
+		return factory.getFields(); 
 	}
 
 	@Override
@@ -68,8 +74,8 @@ public class DataModelField<T extends DataModel<T>, U extends DataModel<U>> exte
 		}
 		try {
 			List<String> subsection = new ArrayList<>();
-			subsection.add(res);
 			subsection.addAll(section);
+			subsection.add(res);
 			return factory.readIni(config, subsection);
 		} catch(Exception e) {
 			return getDefaultValue();
@@ -101,6 +107,27 @@ public class DataModelField<T extends DataModel<T>, U extends DataModel<U>> exte
 				map.put(name, submap);
 			}
 		}
+	}
+
+	@Override
+	protected T fromString(String s) {
+		return getDefaultValue();
+	}
+
+	@Override
+	public DataModelField<T,U> withName(String name) {
+		return new DataModelField<T,U>(optional, name, defaultValue, valueGetter, valueSetter, factory);
+	}
+
+	@Override
+	public <V extends DataModel<V>> DataModelField<T,V> withValueGetter(Function<V, U> valueGetter) {
+		return new DataModelField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w),
+				factory);
 	}
 
 }

@@ -48,4 +48,24 @@ public class StringField<U extends DataModel<U>> extends AbstractField<String, U
 		return (res == null || res.isEmpty()) ? getDefaultValue() : res;
 	}
 
+	@Override
+	protected String fromString(String s) {
+		return (s == null || s.isEmpty()) ? getDefaultValue() : s;
+	}
+
+	@Override
+	public StringField<U> withName(String name) {
+		return new StringField<U>(optional, name, defaultValue, valueGetter, valueSetter);
+	}
+
+	@Override
+	public <V extends DataModel<V>> StringField<V> withValueGetter(Function<V, U> valueGetter) {
+		return new StringField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w));
+	}
+
 }
