@@ -57,4 +57,19 @@ public class IntegerField<U extends DataModel<U>> extends AbstractField<Integer,
 		}
 	}
 
+	@Override
+	public IntegerField<U> withName(String name) {
+		return new IntegerField<U>(optional, name, defaultValue, valueGetter, valueSetter);
+	}
+
+	@Override
+	public <V extends DataModel<V>> IntegerField<V> withValueGetter(Function<V, U> valueGetter) {
+		return new IntegerField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w));
+	}
+
 }

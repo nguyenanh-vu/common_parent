@@ -2,6 +2,7 @@ package com.nguyenanhvu.serialisation;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import org.apache.commons.configuration2.INIConfiguration;
 import org.json.simple.JSONObject;
@@ -45,4 +46,8 @@ public interface Field<T, U extends DataModel<U>> {
 	public String toString(T value);
 	
 	public String toStringFromModel(U model);
+	
+	public Field<T,U> withName(String name);
+	
+	public <V extends DataModel<V>> Field<T,V> withValueGetter(Function<V,U> valueGetter);
 }

@@ -17,11 +17,29 @@ import com.nguyenanhvu.serialisation.Field;
 public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implements DataModel<T> {
 	
 	protected final Map<String, Field<?,T>> fieldMap;
+	protected final Map<String, Field<?,T>> csvFieldMap;
 	
 	protected AbstractDataModel(Set<Field<?,T>> fields) {
 		fieldMap = new HashMap<>();
+		csvFieldMap = new HashMap<>();
 		for (Field<?,T> f : fields) {
 			fieldMap.put(f.getName().trim().toUpperCase(), f);
+			registerField(f);
+		}
+	}
+	
+	private void registerField(Field<?,T> field) {
+		csvFieldMap.put(field.getName().trim().toUpperCase(), field);
+		if (field instanceof DataModelField) {
+			registerSubField((DataModelField<?,T>) field);
+		}
+	}
+	
+	private <U extends DataModel<U>> void registerSubField(DataModelField<U,T> subField) {
+		for (Field<?,U> f : subField.getSubFields()) {
+			registerField(
+					f.withValueGetter(subField.valueGetter)
+					.withName(subField.name + '.' + f.getName()) );
 		}
 	}
 	
@@ -41,6 +59,13 @@ public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implemen
 			return null;
 		}
 		return fieldMap.getOrDefault(name.trim().toUpperCase(), null);
+	}
+
+	public Field<?,T> getCsvField(String name) {
+		if (name == null || name.isEmpty()) {
+			return null;
+		}
+		return csvFieldMap.getOrDefault(name.trim().toUpperCase(), null);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -65,8 +90,12 @@ public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implemen
 		return true;
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
+	public boolean readIni(INIConfiguration config) {
+		return readIni(config, Collections.emptyList());
+	}
+
+	@SuppressWarnings("unchecked")
 	public boolean readIni(INIConfiguration config, List<String> section) {
 		for (Field<?,T> f : fieldMap.values()) {
 			if (!f.readIniToModel(config, section, (T) this)) {
@@ -79,7 +108,7 @@ public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implemen
 	@SuppressWarnings("unchecked")
 	@Override
 	public boolean readCsv(Map<String, Integer> headers, String[] values) {
-		for (Field<?,T> f : fieldMap.values()) {
+		for (Field<?,T> f : csvFieldMap.values()) {
 			if (!f.readCsvToModel(headers, values, (T) this)) {
 				return false;
 			}
@@ -109,7 +138,7 @@ public abstract class AbstractDataModel<T extends AbstractDataModel<T>> implemen
 		List<String> buffer = new ArrayList<>();
 		for (String s : headers) {
 			String res = null;
-			Field<?, T> field = getField(s);
+			Field<?, T> field = getCsvField(s);
 			if (field != null) {
 				res = field.toStringFromModel((T) this);
 			}

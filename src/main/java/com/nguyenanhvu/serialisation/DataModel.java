@@ -1,6 +1,5 @@
 package com.nguyenanhvu.serialisation;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -19,7 +18,7 @@ public interface DataModel<T extends DataModel<T>> {
 	
 	public boolean readJson(JSONObject o);
 	
-	public boolean readIni(INIConfiguration config, List<String> section);
+	public boolean readIni(INIConfiguration config);
 	
 	public boolean readCsv(Map<String, Integer> headers, String[] values);
 	

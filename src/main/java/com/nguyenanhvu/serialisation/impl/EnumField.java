@@ -38,4 +38,20 @@ public class EnumField<T extends Enum<T>, U extends DataModel<U>> extends Abstra
 		return value.name();
 	}
 
+	@Override
+	public EnumField<T,U> withName(String name) {
+		return new EnumField<T,U>(optional, name, defaultValue, valueGetter, valueSetter, clazz);
+	}
+
+	@Override
+	public <V extends DataModel<V>> EnumField<T,V> withValueGetter(Function<V, U> valueGetter) {
+		return new EnumField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w),
+				clazz);
+	}
+
 }

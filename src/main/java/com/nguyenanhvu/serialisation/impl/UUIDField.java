@@ -28,4 +28,20 @@ public class UUIDField<U extends DataModel<U>> extends AbstractStringField<UUID,
 			return getDefaultValue();
 		}
 	}
+
+	@Override
+	public UUIDField<U> withName(String name) {
+		return new UUIDField<U>(optional, name, defaultValue, valueGetter, valueSetter);
+	}
+
+	@Override
+	public <V extends DataModel<V>> UUIDField<V> withValueGetter(Function<V, U> valueGetter) {
+		return new UUIDField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w));
+	}
+	
 }

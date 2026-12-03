@@ -61,4 +61,19 @@ public class CharField<U extends DataModel<U>> extends AbstractField<Character, 
 		}
 	}
 
+	@Override
+	public CharField<U> withName(String name) {
+		return new CharField<U>(optional, name, defaultValue, valueGetter, valueSetter);
+	}
+
+	@Override
+	public <V extends DataModel<V>> CharField<V> withValueGetter(Function<V, U> valueGetter) {
+		return new CharField<>(
+				optional,
+				name,
+				defaultValue,
+				v -> this.valueGetter.apply(valueGetter.apply(v)),
+				(v,w) -> this.valueSetter.accept(null, w));
+	}
+
 }

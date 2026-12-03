@@ -21,5 +21,5 @@ public interface Factory<T extends DataModel<T>> {
 	
 	public T readIni(INIConfiguration config, List<String> section);
 	
-	public T readCsv(Map<String, Integer> headers, String[] values);
+	public T readCsv(Map<String, Integer> headers, String[] values, List<String> section);
 }
